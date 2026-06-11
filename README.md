@@ -13,7 +13,8 @@
   <img alt="Based on Mozc" src="https://img.shields.io/badge/based%20on-Mozc-88A2DD">
   <img alt="Local first" src="https://img.shields.io/badge/local--first-Zenz-53D4C7">
   <img alt="Release build" src="https://img.shields.io/badge/release-Windows%20MSI-178B8B">
-  <img alt="macOS/Linux status" src="https://img.shields.io/badge/macOS%20%2F%20Linux-untested-lightgrey">
+  <img alt="macOS status" src="https://img.shields.io/badge/macOS%20Apple%20Silicon-Zenz%20dev--tested-orange">
+  <img alt="Linux status" src="https://img.shields.io/badge/Linux-untested-lightgrey">
 </p>
 
 <br>
@@ -34,9 +35,9 @@ upstream Mozc との追従性および既存インストールとの互換性を
 ダウンロード / インストール
 --------------------------
 
-現時点で公開しているビルド済みパッケージと実機確認済み環境は Windows です。
+現時点で公開しているビルド済みパッケージは Windows です。
 
-macOS / Linux については、upstream Mozc 自体は対応していますが、この fork で追加した機能、ビルド設定、Zenz 同梱構成、インストーラーまわりについては、まだ実機確認できていません。
+macOS（Apple Silicon）については、この fork の追加機能（ライブ変換・文脈補正・**Zenz ライブ補正の同梱と自己完結 `.pkg`**）を開発者環境で動作確認済みです（構成・ビルド手順・インストール時の注意は [Zenz on macOS](docs/zenz_macos.md) を参照）。macOS（Apple Silicon）向けの `.pkg` も [Releases](https://github.com/koyasi777/mozkey/releases) で配布予定です。Linux については upstream Mozc は対応していますが、この fork の追加機能は未確認です。
 
 Windows 用のビルド済み MSI は [Releases](https://github.com/koyasi777/mozkey/releases) からダウンロードできます。
 
@@ -209,7 +210,9 @@ Windows 版では、追加のオフライン防御層として、インストー
 
 ライブ変換と Zenz ライブ補正の両方を有効にすると、まず通常の Mozc ライブ変換結果を表示し、その後でローカルの Zenz runtime に非同期で補正を依頼します。
 
-Zenz request は `mozc_server` から Windows named pipe 経由で `mozc_zenz_scorer.exe` に送られます。scorer は同梱された `llama-server.exe` の localhost endpoint を呼び出し、ローカル推論を行います。この localhost 通信は固定 endpoint に依存しないようにし、内部 request も誤接続を避けるための保護を加えています。
+Zenz request は `mozc_server` から scorer（`mozc_zenz_scorer`）に送られます。transport は Windows では named pipe、macOS では AF_UNIX ソケットです。scorer は同梱された `llama-server`（Windows は `.exe`）の localhost endpoint を呼び出し、ローカル推論を行います。この localhost 通信は固定 endpoint に依存しないようにし、内部 request も誤接続を避けるための保護を加えています。
+
+macOS では、scorer・`llama-server`・ggml/llama dylib・GGUF モデルを `Mozc.app` 内（`Contents/Resources/zenz/`）に同梱し、`mozc_server` がバンドル内 scorer を自動起動する自己完結構成です。構成・ランタイム再生成手順・インストール時の注意は [Zenz on macOS](docs/zenz_macos.md) を参照してください。
 
 Zenz 補正は設定可能なデバウンス時間の後に実行されます。デフォルトは 1000 ms です。また、Zenz 補正を開始する最小文字数も設定画面から変更できます。Zenz 結果が返る前に入力内容が変わった場合、古い結果は generation / key の検査により破棄されます。
 
@@ -505,9 +508,9 @@ See also:
 Download / Install
 ------------------
 
-At the moment, prebuilt packages and real-machine testing are available only for Windows.
+At the moment, the published prebuilt packages are for Windows only.
 
-macOS / Linux are supported by upstream Mozc itself, but this fork's added features, build settings, Zenz-bundled configuration, and installer-related behavior have not yet been tested on real macOS / Linux environments.
+On macOS (Apple Silicon) this fork's added features — including the bundled, self-contained Zenz live correction `.pkg` — have been verified on the developer's machine (see [Zenz on macOS](docs/zenz_macos.md) for the design, build steps, and install notes). A macOS (Apple Silicon) `.pkg` is also planned for the [Releases](https://github.com/koyasi777/mozkey/releases) page. Linux is supported by upstream Mozc itself, but this fork's added features have not been tested there.
 
 Windows MSI packages are available from [Releases](https://github.com/koyasi777/mozkey/releases).
 
@@ -646,11 +649,17 @@ When both live conversion and Zenz live correction are enabled, this fork first
 shows the normal Mozc live conversion result and then asynchronously asks a local
 Zenz runtime to refine the visible preedit.
 
-The Zenz request is sent from `mozc_server` to `mozc_zenz_scorer.exe` through a
-Windows named pipe. The scorer then calls the bundled `llama-server.exe` on a
-localhost endpoint for local inference. The localhost transport is hardened so
-that it does not rely on a fixed endpoint, and internal requests include
-protection against accidental or stale local endpoint mismatches.
+The Zenz request is sent from `mozc_server` to the scorer (`mozc_zenz_scorer`).
+The transport is a named pipe on Windows and an AF_UNIX socket on macOS. The
+scorer then calls the bundled `llama-server` (`.exe` on Windows) on a localhost
+endpoint for local inference. The localhost transport is hardened so that it does
+not rely on a fixed endpoint, and internal requests include protection against
+accidental or stale local endpoint mismatches.
+
+On macOS the scorer, `llama-server`, the ggml/llama dylibs, and the GGUF model
+are bundled inside `Mozc.app` (`Contents/Resources/zenz/`), and `mozc_server`
+auto-launches the bundled scorer — a fully self-contained layout. See
+[Zenz on macOS](docs/zenz_macos.md).
 
 Zenz correction is delayed by a configurable debounce interval. The default
 delay is 1000 ms. The minimum number of characters required to start Zenz

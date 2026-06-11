@@ -8,11 +8,14 @@ dictionary data.
 Additional notices for bundled Zenz runtime and model files are maintained at:
 
 ```text
-src/win32/installer/zenz_runtime/licenses/THIRD_PARTY_NOTICES.md
+src/win32/installer/zenz_runtime/licenses/THIRD_PARTY_NOTICES.md   # Windows
+src/mac/zenz_runtime/licenses/THIRD_PARTY_NOTICES.md               # macOS
 ```
 
-That file covers the bundled Zenz GGUF model, llama.cpp / ggml runtime
-components, and the local inference privacy note.
+Those files cover the bundled Zenz GGUF model, llama.cpp / ggml runtime
+components, and the local inference privacy note. The macOS build bundles the
+same model and llama.cpp/ggml runtime as native arm64 binaries/dylibs inside
+`Mozc.app/Contents/Resources/zenz/`; see `docs/zenz_macos.md`.
 
 ## Generated dictionary data
 

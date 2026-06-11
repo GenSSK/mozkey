@@ -1,0 +1,7 @@
+# Locally vendored Zenz runtime binaries and model are not committed
+# (large; regenerated from the local llama.cpp build + Hugging Face model).
+# Keep BUILD.bazel and licenses/ tracked.
+llama-server
+mozc_zenz_scorer
+*.dylib
+models/

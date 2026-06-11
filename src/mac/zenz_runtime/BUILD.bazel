@@ -1,0 +1,37 @@
+# Prebuilt, relocatable Zenz inference runtime bundled into Mozc.app on macOS.
+#
+# Contents (vendored locally, not all committed):
+#   * llama-server           : built from the local llama.cpp (no OpenSSL/curl),
+#                              rpath set to @loader_path, ad-hoc signed.
+#   * lib*.dylib             : ggml / llama runtime libraries (flattened real
+#                              files under their @rpath install names), ad-hoc
+#                              signed.
+#   * models/*.gguf          : zenz GGUF model with tokenizer.ggml.pre rewritten
+#                              to "gpt-2" so mainline llama.cpp can load it.
+#
+# These are placed in Mozc.app/Contents/Resources/zenz/ via the
+# mozc_macos_application additional_contents in //mac:mozc_macos. mozc_server
+# (MozcConverter) auto-launches mozc_zenz_scorer from there.
+
+package(default_visibility = ["//mac:__subpackages__"])
+
+filegroup(
+    name = "runtime_data",
+    srcs = [
+        "llama-server",
+        "libggml-base.0.dylib",
+        "libggml-blas.0.dylib",
+        "libggml-cpu.0.dylib",
+        "libggml-metal.0.dylib",
+        "libggml.0.dylib",
+        "libllama-common.0.dylib",
+        "libllama-server-impl.dylib",
+        "libllama.0.dylib",
+        "libmtmd.0.dylib",
+        "models/zenz-v3.2-small-Q5_K_M.gguf",
+        "licenses/THIRD_PARTY_NOTICES.md",
+        "licenses/Apache-2.0.txt",
+        "licenses/llama.cpp-MIT.txt",
+        "licenses/zenz-v3.2-small-gguf.txt",
+    ],
+)

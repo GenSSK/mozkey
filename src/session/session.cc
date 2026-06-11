@@ -59,6 +59,7 @@
 #include "session/ime_context.h"
 #include "session/key_event_transformer.h"
 #include "session/keymap.h"
+#include "session/zenz_local_socket_client.h"
 #include "session/zenz_named_pipe_client.h"
 #include "session/zenz_prompt_builder.h"
 #include "transliteration/transliteration.h"
@@ -5447,8 +5448,13 @@ bool Session::OutputCurrentLiveConversionAfterZenzStop(
 
 ZenzLiveCorrector* Session::EnsureZenzLiveCorrector() {
   if (zenz_live_corrector_ == nullptr) {
+#if defined(_WIN32)
     zenz_live_corrector_ = std::make_unique<ZenzLiveCorrector>(
         std::make_unique<ZenzNamedPipeClient>());
+#else
+    zenz_live_corrector_ = std::make_unique<ZenzLiveCorrector>(
+        std::make_unique<ZenzLocalSocketClient>());
+#endif  // _WIN32
   }
   return zenz_live_corrector_.get();
 }
